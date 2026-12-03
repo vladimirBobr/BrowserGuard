@@ -1,0 +1,19 @@
+BrowserGuard/BrowserGuard.csproj
+  s_1a345709a4750c::t_437d049bd25051 11-13,33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fe6fff764eaf4c2865a29e7ef671e68deae35c1d",
+  "prompts": {},
+  "sessions": {
+    "s_1a345709a4750c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dca42626bffe7QdFGY1779yQ36",
+        "model": "unknown"
+      },
+      "human_author": "Бобровский Владимир Сергеевич <bobrovskiivs@sovcombank.ru>"
+    }
+  }
+}
