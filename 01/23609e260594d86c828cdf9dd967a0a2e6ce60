@@ -1,0 +1,26 @@
+BrowserGuard/BrowserGuard.csproj
+  h_431b9a07b48b30 23-24
+BrowserGuard/ConfigHelper.cs
+  h_431b9a07b48b30 14-15,17,35-42,45,47-50,62,78,83,98,112,128
+BrowserGuard/MainForm.cs
+  h_431b9a07b48b30 13-15,19,58,66,75,145-161,175,177-178,180-210,268-270,272
+BrowserGuard/Win11BrowserSetter.cs
+  h_431b9a07b48b30 3-6,11-14,16,18-25,30-35,38-39,42-147,151,155,157-170,172-192,194-195,198-200,202-208,213,215-216,218-229,232
+BrowserGuard/config.ini
+  h_431b9a07b48b30 2
+README.md
+  h_431b9a07b48b30 44,51,54-55,58,60-61,63-64,66-67
+mockups/v2-method-menu.html
+  h_431b9a07b48b30 1-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0123609e260594d86c828cdf9dd967a0a2e6ce60",
+  "prompts": {},
+  "humans": {
+    "h_431b9a07b48b30": {
+      "author": "Бобровский Владимир Сергеевич <bobrovskiivs@sovcombank.ru>"
+    }
+  }
+}
