@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>BrowserGuard — мокап v2: выбор метода восстановления</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; background: #1e2126; color: #ddd; padding: 40px; }
+  h2 { color: #9ecbff; font-weight: normal; }
+  .note { color: #888; max-width: 640px; line-height: 1.5; }
+  .tray-menu {
+      display: inline-block; background: #f0f0f0; border: 1px solid #999;
+      border-radius: 8px; padding: 4px; min-width: 260px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.5); color: #111; font-size: 14px;
+  }
+  .item { padding: 8px 14px; border-radius: 5px; }
+  .item:hover { background: #cce4ff; }
+  .sep { height: 1px; background: #ccc; margin: 4px 8px; }
+  .submenu { background: #f7f7f7; border: 1px solid #bbb; border-radius: 6px;
+             margin: 2px 6px; padding: 3px; }
+  .sub-item { padding: 6px 20px 6px 30px; border-radius: 4px; position: relative; }
+  .sub-item:hover { background: #cce4ff; }
+  .sub-item .check { position: absolute; left: 10px; color: #0078d4; }
+  .config {
+      background: #282c34; border: 1px solid #444; border-radius: 8px;
+      padding: 16px 20px; font-family: Consolas, monospace; font-size: 13px;
+      color: #98c379; display: inline-block;
+  }
+  .config .comment { color: #7f848e; }
+</style>
+</head>
+<body>
+
+<h2>Трей-меню: тумблер «Use PowerShell method» заменён подменю «Метод восстановления»</h2>
+<p class="note">Авто — определяет версию Windows по билду (&ge; 22000 → Win11-флоу через UIA).
+Win10 — старый SendKeys-метод. Win11 — новый надёжный UIA-метод (проверен на 25H2):
+поиск приложения в «Параметрах» → страница приложения → кнопка «Сделать … по умолчанию».</p>
+
+<div class="tray-menu">
+    <div class="item">Restore</div>
+    <div class="item">Add to startup</div>
+    <div class="sep"></div>
+    <div class="item" style="display:flex; justify-content:space-between">
+        <span>Метод восстановления</span><span>›</span>
+    </div>
+    <div class="submenu">
+        <div class="sub-item"><span class="check">✓</span>Авто (по версии Windows)</div>
+        <div class="sub-item"><span class="check"></span>Win10 (SendKeys)</div>
+        <div class="sub-item"><span class="check"></span>Win11 (UIA)</div>
+    </div>
+    <div class="sep"></div>
+    <div class="item">Exit</div>
+</div>
+
+<h2 style="margin-top:50px">config.ini</h2>
+<div class="config">
+preferredBrowser=Chrome<br>
+checkInterval=15000<br>
+<span class="comment"># метод: auto | win10 | win11 (старый usePowerShellMethod=1 читается как win10)</span><br>
+method=auto
+</div>
+
+<p class="note" style="margin-top:30px">Старый параметр usePowerShellMethod удаляется;
+PowerShell-скрипт (set-default-browser.ps1) — под вопросом: это дубль SendKeys-метода,
+предлагаю удалить оба пути и оставить только Win10 / Win11 + Авто. Скажи, если PowerShell-вариант нужен.</p>
+
+</body>
+</html>

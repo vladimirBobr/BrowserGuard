@@ -10,11 +10,13 @@ namespace BrowserGuard
         private NotifyIcon notifyIcon;
         private ContextMenuStrip contextMenu;
         private ToolStripMenuItem startupMenuItem;
-        private ToolStripMenuItem usePowerShellMenuItem;
+        private ToolStripMenuItem methodAutoMenuItem;
+        private ToolStripMenuItem methodWin10MenuItem;
+        private ToolStripMenuItem methodWin11MenuItem;
         private TextBox logTextBox;
         private System.Windows.Forms.Timer workTimer;
         private string preferredBrowser = "Chrome";
-        private bool usePowerShellMethod = false;
+        private string methodMode = "auto"; // auto | win10 | win11
         private int checkInterval = 5000; // Default: 5 seconds
 
         private const string AppName = "BrowserGuard";
@@ -53,7 +55,7 @@ namespace BrowserGuard
         {
             ConfigHelper.LoadConfig(
                 browser => preferredBrowser = browser,
-                method => usePowerShellMethod = method,
+                method => methodMode = method,
                 interval => checkInterval = interval,
                 Log,
                 () =>
@@ -61,7 +63,7 @@ namespace BrowserGuard
                     if (string.IsNullOrEmpty(preferredBrowser))
                     {
                         preferredBrowser = ConfigHelper.AskForPreferredBrowser();
-                        ConfigHelper.SaveConfig(preferredBrowser, usePowerShellMethod, checkInterval, Log);
+                        SaveConfig();
                         Log($"Selected browser: {preferredBrowser}");
                     }
                     return string.IsNullOrEmpty(preferredBrowser);
@@ -70,7 +72,7 @@ namespace BrowserGuard
 
         private void SaveConfig()
         {
-            ConfigHelper.SaveConfig(preferredBrowser, usePowerShellMethod, checkInterval, Log);
+            ConfigHelper.SaveConfig(preferredBrowser, methodMode, checkInterval, Log);
         }
 
         private void ToggleStartup(object sender, EventArgs e)
@@ -140,11 +142,23 @@ namespace BrowserGuard
             UpdateStartupMenuItem();
             contextMenu.Items.Add(startupMenuItem);
 
-            usePowerShellMenuItem = new ToolStripMenuItem("Use PowerShell method");
-            usePowerShellMenuItem.Click += TogglePowerShellMethod;
-            usePowerShellMenuItem.Checked = usePowerShellMethod;
-            contextMenu.Items.Add(usePowerShellMenuItem);
-            
+            var methodMenuItem = new ToolStripMenuItem("Метод восстановления");
+
+            methodAutoMenuItem = new ToolStripMenuItem("Авто (по версии Windows)");
+            methodAutoMenuItem.Click += (s, e) => SelectMethod("auto");
+            methodMenuItem.DropDownItems.Add(methodAutoMenuItem);
+
+            methodWin10MenuItem = new ToolStripMenuItem("Win10 (SendKeys)");
+            methodWin10MenuItem.Click += (s, e) => SelectMethod("win10");
+            methodMenuItem.DropDownItems.Add(methodWin10MenuItem);
+
+            methodWin11MenuItem = new ToolStripMenuItem("Win11 (UIA)");
+            methodWin11MenuItem.Click += (s, e) => SelectMethod("win11");
+            methodMenuItem.DropDownItems.Add(methodWin11MenuItem);
+
+            UpdateMethodMenuChecks();
+            contextMenu.Items.Add(methodMenuItem);
+
             contextMenu.Items.Add("Exit", null, ExitApplication);
 
             notifyIcon = new NotifyIcon
@@ -158,12 +172,42 @@ namespace BrowserGuard
             notifyIcon.DoubleClick += ShowForm;
         }
 
-        private void TogglePowerShellMethod(object sender, EventArgs e)
+        private void SelectMethod(string method)
         {
-            usePowerShellMethod = !usePowerShellMethod;
-            usePowerShellMenuItem.Checked = usePowerShellMethod;
+            methodMode = method;
+            UpdateMethodMenuChecks();
             SaveConfig();
-            Log(usePowerShellMethod ? "PowerShell method enabled" : "Native method enabled");
+            Log($"Restore method: {DescribeMethod(GetEffectiveMethod())}");
+        }
+
+        private void UpdateMethodMenuChecks()
+        {
+            if (methodAutoMenuItem == null)
+            {
+                return;
+            }
+            methodAutoMenuItem.Checked = methodMode == "auto";
+            methodWin10MenuItem.Checked = methodMode == "win10";
+            methodWin11MenuItem.Checked = methodMode == "win11";
+        }
+
+        private string GetEffectiveMethod()
+        {
+            if (methodMode != "auto")
+            {
+                return methodMode;
+            }
+            return Environment.OSVersion.Version.Build >= 22000 ? "win11" : "win10";
+        }
+
+        private string DescribeMethod(string method)
+        {
+            switch (method)
+            {
+                case "win11": return "Win11 (UIA)";
+                case "win10": return "Win10 (SendKeys)";
+                default: return $"Auto -> {(Environment.OSVersion.Version.Build >= 22000 ? "Win11 (UIA)" : "Win10 (SendKeys)")}";
+            }
         }
 
         private void ShowForm(object sender, EventArgs e)
@@ -221,9 +265,11 @@ namespace BrowserGuard
 
         private void SetChrome()
         {
-            if (usePowerShellMethod)
+            string method = GetEffectiveMethod();
+            Log($"Restoring {preferredBrowser} via {DescribeMethod(method)}...");
+            if (method == "win11")
             {
-                PowerShellBrowserSetter.SetDefaultBrowser(preferredBrowser, Log);
+                System.Threading.Tasks.Task.Run(() => Win11BrowserSetter.SetDefaultBrowser(preferredBrowser, Log));
             }
             else
             {

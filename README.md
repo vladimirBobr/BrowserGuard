@@ -41,29 +41,30 @@ BrowserGuard continuously monitors your default browser and automatically restor
 Edit `config.ini`:
 ```
 preferredBrowser=Chrome
-usePowerShellMethod=0
+method=auto
 checkInterval=15000
 ```
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
 | preferredBrowser | Browser name to check (Chrome, Edge, Firefox) | Chrome |
-| usePowerShellMethod | 1 = PowerShell method, 0 = Native UI | 0 |
+| method | Restore method: `auto`, `win10` (SendKeys) или `win11` (UIA) | auto |
 | checkInterval | Check interval in milliseconds | 15000 |
+
+Legacy key `usePowerShellMethod=1` is read as `method=win10`.
 
 ## Methods
 
-### Native UI Method (default)
-Uses Windows Settings UI automation to set the default browser. Opens `ms-settings:defaultapps` and simulates keyboard input via SendKeys. Works without additional dependencies.
+The method can be changed in the tray menu ("Метод восстановления"):
 
-### PowerShell Method
-Alternative method that uses PowerShell script (`set-default-browser.ps1`) to interact with Windows Settings. Enable with `usePowerShellMethod=1`.
+### Win10 (SendKeys)
+The v1.0 method: opens `ms-settings:defaultapps` and simulates keyboard input via SendKeys. Requires the Settings window in the foreground.
 
-**Requirements for PowerShell method:**
-- PowerShell 5.1 (Windows PowerShell) or PowerShell 7+
-- PowerShell execution policy must allow running scripts
+### Win11 (UIA) - recommended on Windows 11
+Uses UI Automation: opens `ms-settings:defaultapps`, types the browser name into the app search box, opens the app page and clicks the "make default" button. No focus stealing, no fragile Tab sequences; the Settings window may even stay in the background. Verified on Windows 11 25H2.
 
-The script performs the same UI automation as the native method but runs in a separate PowerShell process.
+### Auto
+Selects the method by Windows build: >= 22000 → Win11 (UIA), else Win10 (SendKeys).
 
 ## Requirements
 
